@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07111f" />
+    <title>The Shattered Compass</title>
+    <link rel="stylesheet" href="styles.css?v=2" />
+  </head>
+  <body>
+    <noscript>This game needs JavaScript enabled.</noscript>
+
+    <section class="splash" id="splash" aria-labelledby="game-title">
+      <div class="splash__mist" aria-hidden="true"></div>
+      <div class="splash__card">
+        <div class="crest" aria-hidden="true">
+          <span class="crest__ring"></span>
+          <span class="crest__needle"></span>
+          <span class="crest__gem"></span>
+        </div>
+        <p class="eyebrow">A Chronicle of Asterra</p>
+        <h1 id="game-title">The Shattered Compass</h1>
+        <p class="splash__dek">
+          Gather a fellowship. Restore four broken virtues. Decide what kind of
+          hero the realm will remember.
+        </p>
+        <div class="splash__actions">
+          <button class="button button--primary" id="new-game">Begin a new chronicle</button>
+          <button class="button" id="continue-game" hidden>Continue</button>
+        </div>
+        <div class="splash__controls" aria-label="Basic controls">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> move</span>
+          <span><kbd>T</kbd> talk</span>
+          <span><kbd>E</kbd> enter</span>
+          <span><kbd>?</kbd> all commands</span>
+        </div>
+        <p class="splash__note">An original, modern-clear homage to classic party RPGs.</p>
+      </div>
+    </section>
+
+    <main class="game-shell" id="game-shell" hidden>
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-lockup__mark" aria-hidden="true">✦</span>
+          <div>
+            <span class="brand-lockup__overline">The Shattered Compass</span>
+            <strong id="location-name">Asterra</strong>
+          </div>
+        </div>
+        <div class="realm-state" aria-label="Realm status">
+          <span class="state-chip"><span aria-hidden="true">☼</span> Day <b id="day-value">1</b></span>
+          <span class="state-chip moon-chip"><span class="moon-disc" id="moon-disc" aria-hidden="true"></span><b id="moon-name">New Moon</b></span>
+          <button class="icon-button" id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">♪</button>
+          <button class="icon-button" data-action="help" aria-label="Open help" title="Help">?</button>
+        </div>
+      </header>
+
+      <section class="game-grid">
+        <section class="play-column" aria-label="World view and commands">
+          <div class="viewport-frame">
+            <div class="viewport-bezel">
+              <canvas id="world" width="704" height="704" aria-label="Top-down game world"></canvas>
+              <div class="canvas-vignette" aria-hidden="true"></div>
+              <div class="context-toast" id="context-toast" role="status" aria-live="polite"></div>
+              <div class="mode-banner" id="mode-banner" hidden></div>
+
+              <section class="dialogue-panel" id="dialogue-panel" hidden aria-modal="true" role="dialog" aria-labelledby="dialogue-speaker">
+                <div class="dialogue-portrait" id="dialogue-portrait" aria-hidden="true"></div>
+                <div class="dialogue-copy">
+                  <p class="eyebrow" id="dialogue-role">Traveler</p>
+                  <h2 id="dialogue-speaker">Someone speaks</h2>
+                  <p id="dialogue-text"></p>
+                  <div class="dialogue-choices" id="dialogue-choices"></div>
+                </div>
+                <button class="dialogue-close" id="dialogue-close" aria-label="Close dialogue">×</button>
+              </section>
+
+              <section class="map-panel" id="map-panel" hidden aria-modal="true" role="dialog" aria-labelledby="map-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Traveler's chart</p>
+                    <h2 id="map-title">Known Asterra</h2>
+                  </div>
+                  <button class="dialogue-close" data-action="close-overlay" aria-label="Close map">×</button>
+                </div>
+                <canvas id="map-canvas" width="520" height="520" aria-label="Discovered world map"></canvas>
+                <p class="map-legend"><span class="legend-you"></span>You <span class="legend-place"></span>Known place <span class="legend-dark"></span>Unexplored</p>
+              </section>
+
+              <section class="help-panel" id="help-panel" hidden aria-modal="true" role="dialog" aria-labelledby="help-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Field manual</p>
+                    <h2 id="help-title">Commands</h2>
+                  </div>
+                  <button class="dialogue-close" data-action="close-overlay" aria-label="Close help">×</button>
+                </div>
+                <div class="help-grid">
+                  <div><kbd>WASD</kbd><span>Move</span></div>
+                  <div><kbd>T</kbd><span>Talk nearby</span></div>
+                  <div><kbd>F</kbd><span>Attack nearby</span></div>
+                  <div><kbd>E</kbd><span>Enter / use</span></div>
+                  <div><kbd>G</kbd><span>Search / get</span></div>
+                  <div><kbd>C</kbd><span>Camp</span></div>
+                  <div><kbd>I</kbd><span>Inventory</span></div>
+                  <div><kbd>M</kbd><span>World map</span></div>
+                  <div><kbd>Space</kbd><span>Pass a turn</span></div>
+                  <div><kbd>Esc</kbd><span>Close / cancel</span></div>
+                </div>
+                <p class="help-tip">Every step advances the world. Forests and swamps slow pursuit; roads are safest. Save from the command bar.</p>
+              </section>
+            </div>
+          </div>
+
+          <div class="command-deck" aria-label="Command menu">
+            <button data-action="talk"><span class="command-icon">☊</span><b>Talk</b><kbd>T</kbd></button>
+            <button data-action="attack"><span class="command-icon">⚔</span><b>Attack</b><kbd>F</kbd></button>
+            <button data-action="enter"><span class="command-icon">⌂</span><b>Enter</b><kbd>E</kbd></button>
+            <button data-action="search"><span class="command-icon">⌕</span><b>Search</b><kbd>G</kbd></button>
+            <button data-action="camp"><span class="command-icon">♨</span><b>Camp</b><kbd>C</kbd></button>
+            <button data-action="map"><span class="command-icon">✥</span><b>Map</b><kbd>M</kbd></button>
+            <button data-action="inventory"><span class="command-icon">◇</span><b>Pack</b><kbd>I</kbd></button>
+            <button data-action="save"><span class="command-icon">◆</span><b>Save</b><kbd>⌘S</kbd></button>
+          </div>
+        </section>
+
+        <aside class="status-column" aria-label="Party and quest status">
+          <section class="status-card party-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Fellowship</p>
+                <h2>Your party</h2>
+              </div>
+              <span class="party-count" id="party-count">1 / 4</span>
+            </div>
+            <div class="party-list" id="party-list"></div>
+          </section>
+
+          <section class="status-card compass-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">The compass</p>
+                <h2>Four virtues</h2>
+              </div>
+              <span class="compass-score" id="compass-score">0%</span>
+            </div>
+            <div class="virtue-list" id="virtue-list"></div>
+          </section>
+
+          <section class="status-card quest-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Present purpose</p>
+                <h2 id="quest-title">Reach Dawnkeep</h2>
+              </div>
+              <button class="mini-button" data-action="journal">Journal</button>
+            </div>
+            <p id="quest-text">Follow the old road east to the blue-roofed keep.</p>
+            <div class="quest-progress"><span id="quest-progress"></span></div>
+          </section>
+
+          <section class="status-card inventory-card" id="inventory-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Traveling pack</p>
+                <h2>Supplies</h2>
+              </div>
+              <span class="gold-readout"><span aria-hidden="true">●</span> <b id="gold-value">18</b></span>
+            </div>
+            <div class="inventory-grid" id="inventory-grid"></div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="message-console" aria-label="Game messages">
+        <div class="console-ornament" aria-hidden="true">✦</div>
+        <div class="console-copy">
+          <p class="eyebrow">Chronicle</p>
+          <div id="message-log" role="log" aria-live="polite"></div>
+        </div>
+        <button class="mini-button" id="clear-log">Clear</button>
+      </section>
+
+      <nav class="mobile-controls" aria-label="Mobile movement controls">
+        <div class="dpad">
+          <button data-move="up" aria-label="Move north">▲</button>
+          <button data-move="left" aria-label="Move west">◀</button>
+          <button data-action="wait" aria-label="Wait">•</button>
+          <button data-move="right" aria-label="Move east">▶</button>
+          <button data-move="down" aria-label="Move south">▼</button>
+        </div>
+        <div class="mobile-actions">
+          <button data-action="talk">Talk</button>
+          <button data-action="enter">Use</button>
+          <button data-action="attack">Fight</button>
+        </div>
+      </nav>
+
+      <p class="sr-only" id="screen-reader-state" aria-live="polite"></p>
+    </main>
+
+    <script src="game.js?v=4"></script>
+  </body>
+</html>
